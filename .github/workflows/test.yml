@@ -1,0 +1,23 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # The sample deck has Korean lines, so e2e needs a CJK font.
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: pip install python-pptx pillow numpy lxml
+      - run: python deck.py doctor
+      - run: python examples/e2e.py
