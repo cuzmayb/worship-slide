@@ -20,6 +20,12 @@ the plan; you don't write slide code. The church's layout lives in its
 | 대표기도, 설교자 | prayer leader, preacher (names change weekly) |
 | 헌금송 / 악보 | offering song / sheet music |
 
+**Running it as an agent.** Finish in one turn: plan, `build`, `preview`,
+then the `text` read-back against the 콘티. Don't end a turn by announcing
+the next step; do it. If something blocks you, say exactly what (a missing
+input, a failing command and its output) and stop there. Use only `deck.py`
+and `score.py`: no general pptx skill, no python-pptx code of your own.
+
 ## 1. Profile and environment
 
 Find `worship-profile.md` in the deck's folder or its parents (no deck
@@ -152,6 +158,8 @@ projecting copyrighted lyrics generally needs one.
   sung order; a lyrics site's paragraphs are not. PDF of scans:
   `pdftoppm -png -r 150`, crop and enlarge 2x before reading; a pptx of
   photos: pull the pictures. A blank 2절 row means it repeats 1절.
+- Sheet music as the only 콘티 (scores the user put in the band deck):
+  `score.py extract`, read each picture in order as the 콘티 (`score.md`).
 - No repeat marks: one pass, say so, offer repeats. No 콘티 page: use the
   published structure and flag it. Never invent repetitions.
 - Second language: find an existing version first (an English original
@@ -185,6 +193,10 @@ new songs. Then `deck.py text "<out>"` and read every lyric row from the slides 
 syllable by syllable, against the 콘티 or source: particles (은/는, 이/가),
 endings (원해 / 원하네), spacing that changes meaning (내 가는 / 내가 아는),
 doubled or dropped syllables at a split. Fix in the plan, rebuild.
+
+Right before reporting, check again for `~$<deck>.pptx` beside each output
+(not just before the build): if it is there, the deck is open in PowerPoint;
+say so.
 
 Report content, not formatting: song order and anything corrected against
 the 콘티, rows you were unsure of, each 공지 item, verse text, where the

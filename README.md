@@ -1,6 +1,6 @@
 # worship-slide
 
-An agent skill (Claude Code, claude.ai) that builds a church's weekly
+An agent skill (Claude Code, Codex, claude.ai) that builds a church's weekly
 worship slides in PowerPoint (.pptx) by editing last week's deck:
 
 - song lyric slides, in one language or two (e.g. Korean on top, English
@@ -15,13 +15,26 @@ profile from one of your existing decks and a few questions.
 
 ## Install
 
-Copy this folder into your skills folder:
+Copy this folder into your agent's skills folder.
+
+Claude Code reads `~/.claude/skills/`:
 
 ```bash
 git clone https://github.com/cuzmayb/worship-slide ~/.claude/skills/worship-slide
 pip install python-pptx pillow numpy lxml
 python ~/.claude/skills/worship-slide/deck.py doctor
 ```
+
+Codex reads `~/.agents/skills/`:
+
+```bash
+git clone https://github.com/cuzmayb/worship-slide ~/.agents/skills/worship-slide
+pip install python-pptx pillow numpy lxml
+python ~/.agents/skills/worship-slide/deck.py doctor
+```
+
+Ask the agent to finish a deck in one go (plan, build, preview, read-back),
+not to stop after announcing the next step; `SKILL.md` says the same.
 
 `doctor` lists anything missing. Optional: `send2trash` (pruning old decks
 to the OS trash), poppler's `pdftoppm` (reading PDF chord charts),
@@ -39,7 +52,7 @@ Then ask: "make this week's worship slides from last week's deck".
 | `sources.md` | where to find lyrics, scores, Bible text per language |
 | `profile-template.md` | a church profile to fill in |
 | `deck.py` | `build` (plan file to deck), inspection, verification, line fitting |
-| `score.py` | `build` (plan file to score deck) |
+| `score.py` | `build` (plan file to score deck), `extract` (pictures of a score deck, left to right) |
 | `examples/e2e.py` | end-to-end test on generated sample decks |
 
 Each week is one plan file next to the deck, e.g.

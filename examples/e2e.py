@@ -1,6 +1,7 @@
 """End-to-end check: build a tiny sample deck, then run a plan file through
 deck.build (song swap, image insert, rename, rebuild, overlap error), the
-cases build once got wrong, and a score deck through score.build.
+cases build once got wrong, and a score deck through score.build and
+score.extract.
 Public-domain text only. The sample has Korean lines, so it needs a CJK font
 (`deck.py doctor` says whether one was found).
 
@@ -240,6 +241,24 @@ def score_check(tmp):
     assert all(sh.left >= 0 and sh.top >= score.TOP and sh.left + sh.width <= p.slide_width
                and sh.top + sh.height <= p.slide_height for sh in pics[0])
     assert all(s.shapes[0].text_frame.text == '2026.12.06' for s in p.slides)
+
+    # extract reads pictures left to right, not in shape (z) order: a deck the
+    # user edited by hand can list them middle, right, left
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Emu(9144000), Emu(5143500)
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    s.shapes.add_table(1, 3, 0, Emu(950000), prs.slide_width, Emu(4000000))
+    cw = prs.slide_width // 3
+    for col, shade in ((1, 100), (2, 200), (0, 0)):
+        f = os.path.join(tmp, 'x%d.png' % col)
+        Image.new('RGB', (40, 60), (shade, shade, shade)).save(f)
+        s.shapes.add_picture(f, col * cw, Emu(950000), width=cw)
+    hand = os.path.join(tmp, '261129_hand.pptx')
+    prs.save(hand)
+    with contextlib.redirect_stdout(io.StringIO()):
+        got = score.extract(hand, os.path.join(tmp, 'extracted'))
+    assert [os.path.basename(f) for f in got[0]] == ['s0_1.png', 's0_2.png', 's0_3.png'], got
+    assert [Image.open(f).getpixel((0, 0))[0] for f in got[0]] == [0, 100, 200], got
 
 
 if __name__ == '__main__':

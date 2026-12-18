@@ -25,6 +25,25 @@ Song list: if the profile says a lyric deck for the same service exists,
 read the songs from it instead of asking (`deck.py text`, title slides in
 order). A song unchanged from last week keeps its existing picture blob.
 
+The user may instead have put this week's scores into last week's score
+deck by hand. Then that deck is the song list, for the score deck and for
+the lyric deck too:
+
+```bash
+python SKILL_DIR/score.py extract "<hand-edited deck>.pptx" in/
+```
+
+It saves each slide's pictures as `in/s<slide>_<n>.<ext>`, left to right,
+and prints their positions. Read the order from the file names, never from
+shape order (z-order: a hand-edited slide can list middle, right, left).
+Open each picture: it is also the 콘티 for the lyric deck (song order,
+repeats, endings; see SKILL.md §4). Then put the pictures back through
+`songs` in the plan, so each is cropped and centred in its cell. A plan of
+only `{"from": n}` slides changes the date and keeps the hand-placed
+pictures at their uneven sizes and heights. A picture `extract` reports as
+cropped is saved whole: crop it the same way before `songs`, or check that
+`ink_crop` gives the same result.
+
 ## Step 2: find each score
 
 Stop at the first clean hit:

@@ -16,6 +16,9 @@ Three things here are worth not re-deriving:
   whether that is acceptable.
 * `preview` pastes the real picture blobs at their real EMU positions, so
   geometry is verifiable without LibreOffice and without opening PowerPoint.
+* `extract` saves each slide's pictures in reading order, left to right (top
+  to bottom on a tie).  Shape order is z-order, not reading order: a slide
+  whose pictures were swapped by hand can list them middle, right, left.
 
 Removing a `<p:pic>` leaves its relationship and its media part behind.  That is
 valid OOXML and PowerPoint opens it fine -- do not try to prune them.
@@ -179,6 +182,41 @@ def build(plan_path):
     return out
 
 
+def _pictures(shapes):
+    from pptx.shapes.picture import Picture
+    for sh in shapes:
+        if sh.shape_type == 6:                       # group
+            yield from _pictures(sh.shapes)
+        elif isinstance(sh, Picture):
+            yield sh
+
+
+def extract(pptx, outdir):
+    """Save every slide's pictures to `outdir` as s<slide>_<n>.<ext>, in
+    reading order: left to right, top to bottom on a tie.  <slide> is 0-based
+    as `dump` prints it, <n> counts from 1.  Tables, text and other shapes are
+    ignored.  Prints one line per picture: path, left, top, width, height
+    (EMU), and the crop PowerPoint applies if any (the saved file is the
+    whole original image).  Returns the paths per slide."""
+    import os
+    os.makedirs(outdir, exist_ok=True)
+    prs = Presentation(pptx)
+    res = []
+    for i, s in enumerate(prs.slides):
+        pics = sorted(_pictures(s.shapes), key=lambda sh: (sh.left, sh.top))
+        paths = []
+        for n, sh in enumerate(pics, 1):
+            path = os.path.join(outdir, "s%d_%d.%s" % (i, n, sh.image.ext))
+            with open(path, "wb") as f:
+                f.write(sh.image.blob)
+            crop = [round(v, 3) for v in (sh.crop_left, sh.crop_top, sh.crop_right, sh.crop_bottom)]
+            note = "  crop l,t,r,b %s" % crop if any(crop) else ""
+            print(f"{path}  {sh.left},{sh.top} {sh.width}x{sh.height}{note}")
+            paths.append(path)
+        res.append(paths)
+    return res
+
+
 def dump(pptx):
     prs = Presentation(pptx)
     print("slide size", prs.slide_width, prs.slide_height)
@@ -191,7 +229,8 @@ def dump(pptx):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("usage: score.py build <plan.json> | dump|preview <deck.pptx>")
+        print("usage: score.py build <plan.json> | dump|preview <deck.pptx>"
+              " | extract <deck.pptx> <outdir>")
         sys.exit(2)
     cmd, arg = sys.argv[1], sys.argv[2]
     if cmd == "build":
@@ -200,3 +239,9 @@ if __name__ == "__main__":
         dump(arg)
     elif cmd == "preview":
         preview(arg)
+    elif cmd == "extract":
+        if len(sys.argv) < 4:
+            raise SystemExit("usage: score.py extract <deck.pptx> <outdir>")
+        extract(arg, sys.argv[3])
+    else:
+        raise SystemExit("unknown command %r" % cmd)
